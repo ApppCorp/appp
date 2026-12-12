@@ -10,7 +10,7 @@
 		"dev": "next dev",
 		"images": "tsx scripts/build-images.ts",
 		"preview": "npx --yes serve dist",
-		"publish": "node scripts/publish-gh-pages.mjs",
+		"publish": "tsx scripts/publish-gh-pages.ts",
 		"purge": "rimraf .next dist node_modules package-lock.json"
 	},
 	"dependencies": {

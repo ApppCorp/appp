@@ -31,9 +31,9 @@ main（源码）─── npm run build ───▶ dist/ ─── npm run pub
 
 | 语言 | 地址 |
 | --- | --- |
-| 入口（自动跳中文） | https://apppcorp.github.io/appp/ |
-| 中文版 | https://apppcorp.github.io/appp/zh/ |
-| 英文版 | https://apppcorp.github.io/appp/en/ |
+| 入口（自动跳中文） | <https://apppcorp.github.io/appp/> |
+| 中文版 | <https://apppcorp.github.io/appp/zh/> |
+| 英文版 | <https://apppcorp.github.io/appp/en/> |
 
 站点挂在仓库子路径 `/appp` 下，所以：
 
@@ -83,11 +83,11 @@ npm run preview      # 本地预览导出的静态站点（等价于把 dist/ �
 
 ```bash
 npm run build
-npm run publish      # 把 dist/ 连同 README.md、.nojekyll 提交并推到 gh-pages
+npm run publish      # 把 dist/ 连同 readme.md、.nojekyll 提交并推到 gh-pages
 ```
 
-`scripts/publish-gh-pages.mjs` 会沿用 `gh-pages` 现有历史追加一次提交（不是强推覆盖），
-发布内容 = `dist/` 全部文件 + `README.md` + `.nojekyll`。
+`scripts/publish-gh-pages.ts` 会沿用 `gh-pages` 现有历史追加一次提交（不是强推覆盖），
+发布内容 = `dist/` 全部文件 + `readme.md` + `.nojekyll`。
 
 ## 六、目录结构
 
@@ -98,7 +98,7 @@ npm run publish      # 把 dist/ 连同 README.md、.nojekyll 提交并推到 gh
 │   └── COPYWRITING_ZH.md          中文文案底稿
 ├── scripts/
 │   ├── build-images.ts            图片调色 + 压缩管线
-│   └── publish-gh-pages.mjs       把 dist/ 发布到 gh-pages
+│   └── publish-gh-pages.ts        把 dist/ 发布到 gh-pages
 ├── src
 │   ├── app
 │   │   ├── (root)
@@ -243,8 +243,8 @@ The site is a **statically exported** Next.js app (no server, no database) publi
 - **Branches** — `main` holds the source code, `gh-pages` holds the built static files that
   GitHub Pages serves. `feature/nextjs-redesign` is the archived development branch of the
   redesign, already merged into `main`.
-- **Live URLs** — https://apppcorp.github.io/appp/ (entry, redirects to Chinese),
-  https://apppcorp.github.io/appp/zh/ (Chinese), https://apppcorp.github.io/appp/en/ (English).
+- **Live URLs** — <https://apppcorp.github.io/appp/> (entry, redirects to Chinese),
+  <https://apppcorp.github.io/appp/zh/> (Chinese), <https://apppcorp.github.io/appp/en/> (English).
 - **Publishing** — push to `main` and the GitHub Actions workflow builds and publishes to
   `gh-pages` automatically; `npm run build && npm run publish` does the same thing locally.
 - **Enquiry form** — the site is static, so the form opens the visitor's mail client with the

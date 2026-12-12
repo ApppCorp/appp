@@ -6,7 +6,7 @@
  *   PUBLISH_REMOTE=<带 token 的仓库地址> npm run publish   # CI 发布
  *
  * 产物在 dist/（next build --output=export 生成），
- * 这里额外补上 README.md 和 .nojekyll 后提交到 gh-pages。
+ * 这里额外补上 readme.md 和 .nojekyll 后提交到 gh-pages。
  * .nojekyll 必须有，否则 GitHub Pages 的 Jekyll 会把 _next/ 目录整个忽略掉。
  */
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "dist");
 const BRANCH = "gh-pages";
 
-function git(args, cwd) {
+function git(args: string[], cwd: string): string {
 	return execFileSync("git", args, {
 		cwd,
 		encoding: "utf8",
@@ -27,13 +27,13 @@ function git(args, cwd) {
 	});
 }
 
-function fail(message) {
+function fail(message: string): never {
 	console.error(`\n[publish] ${message}\n`);
 	process.exit(1);
 }
 
 if (!fs.existsSync(path.join(OUT, "index.html"))) {
-	fail("out/index.html 不存在，请先运行 npm run build");
+	fail("dist/index.html 不存在，请先运行 npm run build");
 }
 
 /** 远端地址：CI 里通过 PUBLISH_REMOTE 传入带 token 的地址，本地取 origin。 */
@@ -43,7 +43,7 @@ if (!remote) {
 }
 
 /** 补齐 Pages 需要的两个额外文件。 */
-fs.copyFileSync(path.join(ROOT, "README.md"), path.join(OUT, "README.md"));
+fs.copyFileSync(path.join(ROOT, "readme.md"), path.join(OUT, "readme.md"));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 
 const source = git(["rev-parse", "--short", "HEAD"], ROOT).trim();
@@ -98,7 +98,7 @@ try {
 	const files = git(["ls-tree", "-r", "--name-only", "HEAD"], workspace).trim().split("\n").length;
 	console.log(`[publish] 已发布 ${files} 个文件到 ${BRANCH}（来源 ${source}）`);
 } catch (error) {
-	fail(`发布失败：${error.message}`);
+	fail(`发布失败：${(error as Error).message}`);
 } finally {
 	fs.rmSync(workspace, { force: true, recursive: true });
 }
