@@ -70,8 +70,11 @@ try {
 		fs.rmSync(path.join(workspace, entry), { force: true, recursive: true });
 	}
 
-	// 拷入新产物。
-	fs.cpSync(OUT, workspace, { recursive: true });
+	// 拷入新产物（跳过 macOS 残留的 .DS_Store）。
+	fs.cpSync(OUT, workspace, {
+		filter: source => !source.endsWith(".DS_Store"),
+		recursive: true
+	});
 
 	git(["add", "-A"], workspace);
 	git([
