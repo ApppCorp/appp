@@ -29,7 +29,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+          # 不启用 cache：仓库按项目约定不提交 package-lock.json，
+          # 而 cache: npm 没有 lock 文件会直接报错。
 
       - name: Install dependencies
         run: npm install
