@@ -91,10 +91,14 @@ npm run preview      # 本地预览导出的静态站点
 
 两条路，任选其一：
 
-**A. GitHub Actions（推荐）**
+**A. GitHub Actions（推荐，push 即发布）**
 
 `main` 一推送，`.github/workflows/deploy-pages.yml` 自动跑：装依赖 → 类型检查 → 静态导出 →
-发布到 `gh-pages`。不用本地操作，站点跟着 `main` 走。
+发布到 `gh-pages`。不用本地操作，站点跟着 `main` 走，大约 1~2 分钟生效。
+
+工作流会分两次 checkout：`main` 用来构建，`gh-pages` 检出到 `.publish/` 用来发布。
+动作自带的凭据写在 `.publish/.git/config` 里，发布脚本直接用它推送，
+所以仓库和工作流里都不需要出现任何 token。
 
 **B. 本地手动发布**
 
@@ -104,7 +108,10 @@ npm run publish      # 把 dist/ 连同 readme.md、.nojekyll 提交并推到 gh
 ```
 
 `scripts/publish-gh-pages.ts` 会沿用 `gh-pages` 现有历史追加一次提交（不是强推覆盖），
-发布内容 = `dist/` 全部文件 + `readme.md` + `.nojekyll`。
+发布内容 = `dist/` 全部文件 + `readme.md` + `.nojekyll`。内容没变时会跳过提交。
+
+CI 与本地共用同一个脚本，区别只在 `PUBLISH_DIR`：
+CI 指向已检出的 `.publish/`，本地不设这个变量，脚本自己在临时目录里拉取 `origin/gh-pages` 的历史。
 
 ## 六、目录结构
 

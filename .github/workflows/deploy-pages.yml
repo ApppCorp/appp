@@ -14,12 +14,16 @@ jobs:
     name: Build and publish to gh-pages
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      # 把 gh-pages 检出到单独目录：checkout 会把推送凭据写进这个仓库的配置，
+      # 发布脚本直接用它的凭据推送，工作流里不需要出现任何 token。
+      - name: Checkout gh-pages
         uses: actions/checkout@v4
         with:
-          # 保留 checkout 写入的推送凭据，publish 脚本直接用 origin 推到 gh-pages，
-          # 不需要在仓库里出现任何 token。
-          persist-credentials: true
+          ref: gh-pages
+          path: .publish
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -38,3 +42,5 @@ jobs:
 
       - name: Publish to gh-pages
         run: npm run publish
+        env:
+          PUBLISH_DIR: .publish
