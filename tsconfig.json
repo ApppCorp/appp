@@ -21,6 +21,7 @@
 			"ES2022",
 			"ES2023",
 			"ES2024",
+			"ES2025",
 			"ESNext"
 		],
 		"module": "preserve",
@@ -43,7 +44,8 @@
 		"skipLibCheck": true,
 		"sourceMap": false,
 		"strict": true,
-		"target": "es2018"
+		"target": "es2018",
+		"tsBuildInfoFile": ".next/tsconfig.tsbuildinfo"
 	},
 	"exclude": [
 		"node_modules"

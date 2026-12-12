@@ -5,7 +5,7 @@
  *   npm run build && npm run publish          # 本地发布
  *   PUBLISH_REMOTE=<带 token 的仓库地址> npm run publish   # CI 发布
  *
- * 产物在 out/（next build --output=export 生成），
+ * 产物在 dist/（next build --output=export 生成），
  * 这里额外补上 README.md 和 .nojekyll 后提交到 gh-pages。
  * .nojekyll 必须有，否则 GitHub Pages 的 Jekyll 会把 _next/ 目录整个忽略掉。
  */
@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "out");
+const OUT = path.join(ROOT, "dist");
 const BRANCH = "gh-pages";
 
 function git(args, cwd) {

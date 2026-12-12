@@ -9,25 +9,25 @@
 		"check": "tsc --noEmit",
 		"dev": "next dev",
 		"images": "tsx scripts/build-images.ts",
-		"preview": "npx --yes serve out",
+		"preview": "npx --yes serve dist",
 		"publish": "node scripts/publish-gh-pages.mjs",
-		"purge": "rimraf .next out node_modules package-lock.json"
+		"purge": "rimraf .next dist node_modules package-lock.json"
 	},
 	"dependencies": {
-		"daisyui": "5.8.1",
-		"lucide-react": "1.75.0",
-		"motion": "14.14.0",
-		"next": "16.4.6",
-		"next-intl": "4.15.1",
+		"daisyui": "5.8.3",
+		"lucide-react": "1.91.0",
+		"motion": "15.0.2",
+		"next": "16.5.1",
+		"next-intl": "4.17.1",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"sharp": "0.35.5"
+		"sharp": "0.35.6"
 	},
 	"devDependencies": {
 		"@tailwindcss/postcss": "4.3.5",
-		"@types/node": "26.6.6",
-		"@types/react": "19.3.0",
-		"@types/react-dom": "19.3.1",
+		"@types/node": "26.6.12",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
 		"rimraf": "6.1.4",
 		"tailwindcss": "4.3.5",
 		"tsx": "4.23.15",

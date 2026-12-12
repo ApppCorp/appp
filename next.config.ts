@@ -25,8 +25,14 @@ const nextConfig: NextConfig = {
 		NEXT_PUBLIC_SITE_ORIGIN: SITE_ORIGIN
 	},
 
-	/** 导出纯静态站点到 out/，交给 GitHub Pages 托管。 */
+	/** 导出纯静态站点到 dist/，交给 GitHub Pages 托管。 */
 	output: "export",
+
+	/**
+	 * 导出目录：dist/（默认是 out/）。
+	 * 构建缓存和中间产物仍然留在 .next/，不会被一起导出去。
+	 */
+	distDir: "dist",
 
 	/**
 	 * 生成 zh/index.html、en/index.html 这样的目录式页面。

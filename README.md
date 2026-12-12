@@ -16,7 +16,7 @@ B2B 澳洲产品采购与出口公司官网。站点由 Next.js 生成、**静�
 | `feature/nextjs-redesign` | 官网改版的历史开发分支 | 已合并进 `main`，保留作存档，后续可删 |
 
 ```text
-main（源码）─── npm run build ───▶ out/ ─── npm run publish ───▶ gh-pages（产物）───▶ GitHub Pages
+main（源码）─── npm run build ───▶ dist/ ─── npm run publish ───▶ gh-pages（产物）───▶ GitHub Pages
 ```
 
 要点：
@@ -63,8 +63,8 @@ npm install
 npm run dev          # http://localhost:3000/zh （开发服务器不受静态导出影响）
 npm run check        # tsc 类型检查
 npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
-npm run build        # 静态导出到 out/
-npm run preview      # 本地预览导出的静态站点（等价于把 out/ 挂到 /appp 下访问）
+npm run build        # 静态导出到 dist/
+npm run preview      # 本地预览导出的静态站点（等价于把 dist/ 挂到 /appp 下访问）
 ```
 
 `npm run preview` 起的静态服务器默认不带 `/appp` 前缀，直接访问 `/zh/` 即可；
@@ -83,11 +83,11 @@ npm run preview      # 本地预览导出的静态站点（等价于把 out/ 挂
 
 ```bash
 npm run build
-npm run publish      # 把 out/ 连同 README.md、.nojekyll 提交并推到 gh-pages
+npm run publish      # 把 dist/ 连同 README.md、.nojekyll 提交并推到 gh-pages
 ```
 
 `scripts/publish-gh-pages.mjs` 会沿用 `gh-pages` 现有历史追加一次提交（不是强推覆盖），
-发布内容 = `out/` 全部文件 + `README.md` + `.nojekyll`。
+发布内容 = `dist/` 全部文件 + `README.md` + `.nojekyll`。
 
 ## 六、目录结构
 
@@ -98,7 +98,7 @@ npm run publish      # 把 out/ 连同 README.md、.nojekyll 提交并推到 gh-
 │   └── COPYWRITING_ZH.md          中文文案底稿
 ├── scripts/
 │   ├── build-images.ts            图片调色 + 压缩管线
-│   └── publish-gh-pages.mjs       把 out/ 发布到 gh-pages
+│   └── publish-gh-pages.mjs       把 dist/ 发布到 gh-pages
 ├── src
 │   ├── app
 │   │   ├── [locale]
