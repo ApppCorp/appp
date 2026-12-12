@@ -60,8 +60,8 @@ main（源码）─── npm run build ───▶ dist/ ─── npm run pub
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000/appp/zh （与线上一致，带 /appp 前缀）
-npm run dev:root     # http://localhost:3000/zh （本地不带前缀，见下）
+npm run dev          # http://localhost:3000/zh （本地不带前缀）
+npm run dev:base     # http://localhost:3000/appp/zh （与线上一致，带 /appp 前缀）
 npm run check        # tsc 类型检查
 npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
 npm run build        # 静态导出到 dist/
@@ -72,11 +72,11 @@ npm run preview      # 本地预览导出的静态站点
 
 | 命令 | 地址 | 说明 |
 | --- | --- | --- |
-| `npm run dev` | http://localhost:3000/appp/ | 和线上完全一致：站点挂在 `/appp` 子路径下 |
-| `npm run dev:root` | http://localhost:3000/ | 本地不带前缀，等于 `BASE_PATH= next dev` |
+| `npm run dev` | http://localhost:3000/ | 本地默认不带前缀，等于 `BASE_PATH= next dev` |
+| `npm run dev:base` | http://localhost:3000/appp/ | 和线上形态完全一致：站点挂在 `/appp` 子路径下 |
 
-`basePath` 在开发模式下同样生效，所以不带前缀访问 `http://localhost:3000/` 会 404 ——
-要么加上 `/appp`，要么用 `npm run dev:root`。
+线上固定带 `/appp` 前缀，本地默认不带（`npm run dev` 直接访问 `http://localhost:3000/`）。
+如果想在本地验证带前缀的形态，用 `npm run dev:base`，此时无前缀地址会 404。
 
 发布到线上必须用默认的 `/appp`（GitHub Pages 项目站点固定在这个路径下），
 构建时不要覆盖 `BASE_PATH`。
@@ -214,6 +214,9 @@ Next 16 要求**每个根布局都自带 `<html>` 和 `<body>`**。这个站点�
 
 - 路由：`src/i18n/routing.ts` 里 `locales: ["zh", "en"]`、`defaultLocale: "zh"`。
   `/` 固定跳 `/zh`；想按访客语言分流，把 localeDetection 打开并恢复 proxy 即可。
+- 默认语言只有这一处定义：改 `defaultLocale`，根路径跳转（`(root)/root-redirect.tsx`）
+  和根布局的 `<html lang>` 会一起跟着变。
+- 只生成 `zh` / `en` 两个版本，`/fr` 这类不存在的语言一律 404。
 - 文案：全部文案在 `src/messages/{zh,en}/` 下，按 `component.json`（导航／页脚／
   语言切换／返回顶部）、`home.json`（首页各版块）、`meta.json`（title／description／
   keywords）三份拆分。底稿见 `docs/COPYWRITING_ZH.md` 与 `docs/COPYWRITING_EN.md`。

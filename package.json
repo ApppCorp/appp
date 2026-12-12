@@ -7,8 +7,8 @@
 	"scripts": {
 		"build": "next build",
 		"check": "tsc --noEmit",
-		"dev": "next dev",
-		"dev:root": "BASE_PATH= next dev",
+		"dev": "BASE_PATH= next dev",
+		"dev:base": "next dev",
 		"images": "tsx scripts/build-images.ts",
 		"preview": "npx --yes serve dist",
 		"publish": "tsx scripts/publish-gh-pages.ts",
