@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 
-import "./globals.css";
+import "../globals.css";
 import { Gotop } from "@/components";
 import { routing } from "@/i18n/routing";
 import { Footer, Navbar } from "@/layouts";

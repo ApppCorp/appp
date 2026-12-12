@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../reset.css";
+@import "./reset.css";
 @plugin "daisyui" {
 	themes: false;
 }

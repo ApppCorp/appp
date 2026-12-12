@@ -60,7 +60,7 @@ main（源码）─── npm run build ───▶ dist/ ─── npm run pub
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000/zh （开发服务器不受静态导出影响）
+npm run dev          # http://localhost:3000/appp/zh （开发服务器同样挂在 /appp 子路径下）
 npm run check        # tsc 类型检查
 npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
 npm run build        # 静态导出到 dist/
@@ -101,6 +101,10 @@ npm run publish      # 把 dist/ 连同 README.md、.nojekyll 提交并推到 gh
 │   └── publish-gh-pages.mjs       把 dist/ 发布到 gh-pages
 ├── src
 │   ├── app
+│   │   ├── (root)
+│   │   │   ├── layout.tsx         根路径的根布局（自带 html/body）
+│   │   │   ├── page.tsx           / → /zh 的静态跳转页
+│   │   │   └── root-redirect.tsx  跳转页实现（meta refresh + 脚本）
 │   │   ├── [locale]
 │   │   │   ├── home/              各版块组件，一个文件一个版块
 │   │   │   │   ├── hero.tsx
@@ -111,12 +115,9 @@ npm run publish      # 把 dist/ 连同 README.md、.nojekyll 提交并推到 gh
 │   │   │   │   ├── private-label.tsx
 │   │   │   │   ├── why-us.tsx
 │   │   │   │   └── contact.tsx
-│   │   │   ├── globals.css        品牌主题（深海军蓝 / 香槟金 / 暖米灰）
-│   │   │   ├── layout.tsx         语言版本布局（generateStaticParams + setRequestLocale）
+│   │   │   ├── layout.tsx         语言版本布局（根布局之二：generateStaticParams + setRequestLocale）
 │   │   │   └── page.tsx
-│   │   ├── layout.tsx             根布局（透传，html/body 由 [locale] 提供）
-│   │   ├── page.tsx               / → /zh 的静态跳转页
-│   │   ├── root-redirect.tsx      跳转页实现（meta refresh + 脚本）
+│   │   ├── globals.css            品牌主题（深海军蓝 / 香槟金 / 暖米灰）
 │   │   └── reset.css
 │   ├── components/                Logo、Figure、Reveal、Button、表单等
 │   ├── hooks/use-active-section.ts 导航高亮
@@ -140,12 +141,30 @@ Next.js 的 `output: "export"` 不支持服务端能力，这个项目因此做�
 | 不支持的 | 这个项目怎么绕开 |
 | --- | --- |
 | Route Handler（`/api/enquiry`） | 已删除，询价表单改为打开访客的邮件客户端 |
-| Proxy / Middleware（`src/proxy.ts`） | 已删除，`/` 的跳转改成静态跳转页（`src/app/root-redirect.tsx`） |
+| Proxy / Middleware（`src/proxy.ts`） | 已删除，`/` 的跳转改成静态跳转页（`src/app/(root)/root-redirect.tsx`） |
 | `headers()` / `redirects()` 配置 | 已从 `next.config.ts` 移除 |
 | `redirect()` | `/` 用静态跳转页代替 |
 | 动态路由 | `[locale]` 补了 `generateStaticParams()` |
 | 服务端组件里读请求 | 布局和页面都调用 `setRequestLocale(locale)`，否则构建报 "used headers()" |
 | 图片优化 | `images.unoptimized: true`，直接输出原图，页面用 `<Figure>` 给 srcset |
+
+### 两个根布局
+
+Next 16 要求**每个根布局都自带 `<html>` 和 `<body>`**。这个站点有两条路由分支，所以有两个根布局，
+并且**没有** `src/app/layout.tsx`（有了它就会变成所有路由的根布局，`[locale]` 那边就没法再输出 `<html>`）：
+
+| 根布局 | 服务的路由 | 语言 |
+| --- | --- | --- |
+| `src/app/(root)/layout.tsx` | `/`（跳转页） | 固定 `zh-Hans` |
+| `src/app/[locale]/layout.tsx` | `/zh`、`/en` | 按路由参数 |
+
+改这两个文件时注意：`<html>` 的 `lang` 属性决定了 `:lang(zh)` 那套中西文排版规则是否生效。
+
+### dist/ 里为什么会有 dev/
+
+`distDir` 设成 `dist` 之后，**`next dev` 的类型、缓存和 trace 文件也会写进 `dist/dev/`**，
+和导出的站点文件混在同一个目录。发布脚本已经把它们排除掉（连同 `.DS_Store`），
+所以 `npm run publish` 只会把真正的站点内容推到 `gh-pages`。
 
 ## 八、图片管线
 
@@ -185,7 +204,7 @@ Next.js 的 `output: "export"` 不支持服务端能力，这个项目因此做�
   站内导航全是 `#section` 锚点，所以切换语言时会带上当前锚点，读者不会被甩回页面顶部。
 - 中文排版：品牌字体只含拉丁字形，中文按字回退到系统中文字体（苹方／雅黑／思源宋体），
   不额外下载 5MB 的 CJK 网络字体。字号、字距、斜体等中西文差异在
-  `src/app/[locale]/globals.css` 里用 CSS 变量集中控制，`:lang(zh)` 覆盖西文默认值。
+  `src/app/globals.css` 里用 CSS 变量集中控制，`:lang(zh)` 覆盖西文默认值。
 - SEO：每个语言版本有独立的 `<title>`／description／OG 与 `hreflang` 互指。
 
 ## 十一、本次改版删除的内容

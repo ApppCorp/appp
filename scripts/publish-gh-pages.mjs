@@ -70,9 +70,20 @@ try {
 		fs.rmSync(path.join(workspace, entry), { force: true, recursive: true });
 	}
 
-	// 拷入新产物（跳过 macOS 残留的 .DS_Store）。
+	/**
+	 * 拷入新产物。
+	 *
+	 * 跳过两类东西：
+	 * - .DS_Store：macOS 的目录残留；
+	 * - dev/：`next dev` 的类型、缓存和 trace 文件。
+	 *   因为 distDir 就是 dist，dev 服务器会把中间产物写进同一个目录，
+	 *   它们不属于站点内容。
+	 */
 	fs.cpSync(OUT, workspace, {
-		filter: source => !source.endsWith(".DS_Store"),
+		filter: source => {
+			const name = path.basename(source);
+			return name !== ".DS_Store" && name !== "dev";
+		},
 		recursive: true
 	});
 
