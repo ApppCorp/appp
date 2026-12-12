@@ -60,15 +60,32 @@ main（源码）─── npm run build ───▶ dist/ ─── npm run pub
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000/appp/zh （开发服务器同样挂在 /appp 子路径下）
+npm run dev          # http://localhost:3000/appp/zh （与线上一致，带 /appp 前缀）
+npm run dev:root     # http://localhost:3000/zh （本地不带前缀，见下）
 npm run check        # tsc 类型检查
 npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
 npm run build        # 静态导出到 dist/
-npm run preview      # 本地预览导出的静态站点（等价于把 dist/ 挂到 /appp 下访问）
+npm run preview      # 本地预览导出的静态站点
 ```
 
-`npm run preview` 起的静态服务器默认不带 `/appp` 前缀，直接访问 `/zh/` 即可；
-真实地址形态（含 `/appp` 前缀）以线上为准。
+### 两种开发模式
+
+| 命令 | 地址 | 说明 |
+| --- | --- | --- |
+| `npm run dev` | http://localhost:3000/appp/ | 和线上完全一致：站点挂在 `/appp` 子路径下 |
+| `npm run dev:root` | http://localhost:3000/ | 本地不带前缀，等于 `BASE_PATH= next dev` |
+
+`basePath` 在开发模式下同样生效，所以不带前缀访问 `http://localhost:3000/` 会 404 ——
+要么加上 `/appp`，要么用 `npm run dev:root`。
+
+发布到线上必须用默认的 `/appp`（GitHub Pages 项目站点固定在这个路径下），
+构建时不要覆盖 `BASE_PATH`。
+
+### 预览导出的静态站点
+
+`npm run preview` 把 `dist/` 当普通目录摊开，不认识 `/appp` 前缀，所以访问 `/zh/` 即可；
+但产物里的资源路径是按 `/appp` 生成的，预览时图片会 404。要完整预览线上形态，
+用本地静态服务器把 `dist/` 挂到 `/appp` 下再访问。
 
 ## 五、发布到 GitHub Pages
 

@@ -2,19 +2,25 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 /**
- * GitHub Pages 项目站点地址：https://apppcorp.github.io/appp/
+ * 站点挂载路径。
  *
- * 站点挂在仓库子路径 /appp 下，所以 Next 自身的资源（_next/static 等）
- * 需要带这个前缀，页面里手写的静态资源路径也要自己拼（见 src/utils/base-path.ts）。
+ * 默认 "/appp" —— GitHub Pages 项目站点固定在 https://apppcorp.github.io/appp/ 下，
+ * 所以 Next 自身的资源（_next/static 等）需要带这个前缀，
+ * 页面里手写的静态资源路径也要自己拼（见 src/utils/base-path.ts）。
+ *
+ * 本地开发想用 http://localhost:3000/ 这种无前缀地址时：
+ *   npm run dev:root        （等于 BASE_PATH= next dev）
+ *
+ * 注意：发布到线上必须保持默认的 /appp，构建时不要覆盖这个变量。
  */
-const BASE_PATH = "/appp";
+const BASE_PATH = process.env.BASE_PATH === "" ? "" : (process.env.BASE_PATH ?? "/appp");
 
 /** 站点根域名，仅用于拼 canonical / OG 等绝对地址。 */
 const SITE_ORIGIN = "https://apppcorp.github.io";
 
 const nextConfig: NextConfig = {
-	/** 挂载在 /appp 子路径下。 */
-	basePath: BASE_PATH,
+	/** 挂载在 /appp 子路径下（本地无前缀开发时为空）。 */
+	basePath: BASE_PATH || undefined,
 
 	/**
 	 * 把 BASE_PATH 注入运行时，页面里手写的 /img/... 路径靠它补前缀。
