@@ -2,7 +2,6 @@
 import type { JSX } from "react";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 
@@ -20,36 +19,53 @@ const OPTION_FIELDS: Array<{ name: FieldName; placeholderKey: string }> = [
 	{ name: "orderVolume", placeholderKey: "orderVolumePlaceholder" }
 ];
 
+const REQUIRED_FIELDS: FieldName[] = ["companyName", "contactName", "email", "country", "productInterest", "message"];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * 询价表单。
+ *
+ * 站点是纯静态导出（GitHub Pages），没有后端可以接收表单，
+ * 所以提交时用 mailto 打开访客的邮件客户端，内容已经拼好，访客确认后直接发送。
+ */
 export function EnquiryForm(): JSX.Element {
 	const form = useTranslations("home.contact.form");
-	const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+	const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
 	const [feedback, setFeedback] = useState("");
 
-	const handleSubmit = async(event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+	const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
 		event.preventDefault();
-		setStatus("sending");
-		setFeedback("");
 		const data = new FormData(event.currentTarget);
-		const payload = Object.fromEntries(data.entries());
-		try {
-			const response = await fetch("/api/enquiry", {
-				body: JSON.stringify(payload),
-				headers: { "Content-Type": "application/json" },
-				method: "POST"
-			});
-			const result = await response.json() as { message?: string; ok?: boolean };
-			if (response.ok && result.ok) {
-				setStatus("done");
-				setFeedback(result.message ?? form("success"));
-				event.currentTarget.reset();
-			} else {
-				setStatus("error");
-				setFeedback(result.message ?? form("error"));
-			}
-		} catch {
+		const value = (name: FieldName): string => String(data.get(name) ?? "").trim();
+
+		if (REQUIRED_FIELDS.some(name => !value(name))) {
 			setStatus("error");
-			setFeedback(form("error"));
+			setFeedback(form("missing"));
+			return;
 		}
+
+		if (!EMAIL_PATTERN.test(value("email"))) {
+			setStatus("error");
+			setFeedback(form("invalidEmail"));
+			return;
+		}
+
+		const subject = `${form("emailSubject")} — ${value("companyName")}`;
+		const body = [
+			`${form("companyName")}: ${value("companyName")}`,
+			`${form("contactName")}: ${value("contactName")}`,
+			`${form("email")}: ${value("email")}`,
+			`${form("country")}: ${value("country")}`,
+			`${form("productInterest")}: ${value("productInterest")}`,
+			`${form("orderVolume")}: ${value("orderVolume") || "—"}`,
+			"",
+			value("message")
+		].join("\n");
+
+		setStatus("done");
+		setFeedback(form("mailOpened"));
+		window.location.href = `mailto:${form("emailAddress")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 	};
 
 	return (
@@ -96,43 +112,26 @@ export function EnquiryForm(): JSX.Element {
 					required
 				/>
 			</label>
-			{/* 蜜罐：真人不会填，机器人会填 */}
-			<input
-				aria-hidden="true"
-				className={cn("absolute h-0 w-0 opacity-0")}
-				name="website"
-				tabIndex={-1}
-				type="text"
-			/>
 			<button
-				className={cn("group inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary py-4 text-sm font-medium text-primary-content transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60")}
-				disabled={status === "sending"}
+				className={cn("group inline-flex w-full items-center justify-center gap-3 rounded-full bg-primary py-4 text-sm font-medium text-primary-content transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink-deep active:scale-[0.99]")}
 				type="submit"
 			>
-				{status === "sending"
-					? (
-						<>
-							<Loader2 className={cn("size-4 animate-spin")} strokeWidth={1.75} />
-							{form("submitting")}
-						</>
-					)
-					: (
-						<>
-							{form("submit")}
-							<span className={cn("flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-content transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1")}>
-								<svg
-									className={cn("size-3.5")}
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									viewBox="0 0 24 24"
-								>
-									<path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-								</svg>
-							</span>
-						</>
-					)}
+				{form("submit")}
+				<span className={cn("flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-content transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1")}>
+					<svg
+						className={cn("size-3.5")}
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2"
+						viewBox="0 0 24 24"
+					>
+						<path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+					</svg>
+				</span>
 			</button>
+			<p className={cn("text-xs text-primary/45")}>
+				{form("mailHint")}
+			</p>
 			{feedback
 				? (
 					<p

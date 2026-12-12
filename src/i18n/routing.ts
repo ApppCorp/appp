@@ -4,9 +4,10 @@ export const routing = defineRouting({
 	defaultLocale: "zh",
 
 	/**
-	 * 关闭语言探测：`/` 永远跳到 `/zh`（默认中文），
-	 * 不受浏览器 Accept-Language 或上次的 locale cookie 影响。
-	 * 需要按访客语言分流时，把它改回 true 即可。
+	 * 默认语言是中文，`/` 固定跳到 `/zh`。
+	 *
+	 * 站点是静态导出，没有 proxy / middleware（见 src/app/root-redirect.tsx），
+	 * 所以不做浏览器语言探测，也不写 locale cookie。
 	 */
 	localeDetection: false,
 	locales: ["zh", "en"]

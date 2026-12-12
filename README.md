@@ -1,40 +1,104 @@
 # APPP Website
 
-Australia Premium Products Platform Pty Ltd — 官网改版项目。
+Australia Premium Products Platform Pty Ltd — 官网（Next.js 静态站点）。
 
-B2B 澳洲产品采购与出口公司官网。当前线上站为旧版静态页（`index.html`，GitHub Pages 托管），
-本分支 `feature/nextjs-redesign` 是按客户《更改网站内容》文档重做的 Next.js 版本。
+B2B 澳洲产品采购与出口公司官网。站点由 Next.js 生成、**静态导出**后交给 GitHub Pages 托管，
+中英文两个版本。
 
 ---
 
-## 一、技术栈
+## 一、分支关系
 
-与姐妹项目 ecomops-ai 保持一致：目录结构、代码风格、配置文件写法、依赖版本全部对齐，
-方便同一套流水线与维护习惯。
+| 分支 | 内容 | 说明 |
+| --- | --- | --- |
+| `main` | **源码**（就是现在这个 Next.js 应用） | 默认分支，日常开发在这里进行 |
+| `gh-pages` | **构建产物**（纯静态文件） | GitHub Pages 的托管分支，根目录就是站点 |
+| `feature/nextjs-redesign` | 官网改版的历史开发分支 | 已合并进 `main`，保留作存档，后续可删 |
+
+```text
+main（源码）─── npm run build ───▶ out/ ─── npm run publish ───▶ gh-pages（产物）───▶ GitHub Pages
+```
+
+要点：
+
+- **GitHub Pages 只读 `gh-pages`**。仓库设置：Settings → Pages → Source → *Deploy from a branch* →
+  `gh-pages` / *(root)*。这个设置不需要改，把新产物推上去站点就自动更新。
+- `main` 里放什么，对 Pages 没有影响；它只是源码和发布流水线。
+- `main` 推送后，GitHub Actions 会自动构建并发布到 `gh-pages`（见 `.github/workflows/deploy-pages.yml`）。
+- `gh-pages` 早先是旧版单页站点（`index.html` + `img/`），已被本版本整体替换。
+
+## 二、线上地址
+
+| 语言 | 地址 |
+| --- | --- |
+| 入口（自动跳中文） | https://apppcorp.github.io/appp/ |
+| 中文版 | https://apppcorp.github.io/appp/zh/ |
+| 英文版 | https://apppcorp.github.io/appp/en/ |
+
+站点挂在仓库子路径 `/appp` 下，所以：
+
+- `next.config.ts` 里的 `basePath: "/appp"` 必须和 Pages 的实际挂载路径一致；
+- 页面里手写的静态资源路径要经过 `src/utils/base-path.ts` 补前缀，否则图片会 404；
+- `trailingSlash: true` 不能关 —— GitHub Pages 不做 URL 重写，没有尾斜杠 `/zh` 会 404；
+- 发布产物根目录必须有 `.nojekyll`，否则 Jekyll 会把 `_next/` 目录整个忽略掉。
+
+## 三、技术栈
 
 | 依赖 | 版本 | 说明 |
 | --- | --- | --- |
-| next | 16.3.6 | App Router + Turbopack |
-| react / react-dom | 19.3.0 | |
+| next | 16.4.6 | App Router + Turbopack，`output: "export"` 静态导出 |
+| react / react-dom | 19.3.1 | |
 | typescript | 6.0.3 | |
-| tailwindcss / @tailwindcss/postcss | 4.3.3 | Tailwind v4，CSS-first 配置 |
-| daisyui | 5.7.46 | 自定义品牌主题 appp |
-| next-intl | 4.14.7 | 多语言：中文（默认）/ 英文 |
-| lucide-react | 1.48.0 | 图标 |
-| framer-motion | 13.4.4 | 滚动入场动画 |
-| clsx | 2.1.1 | |
+| tailwindcss / @tailwindcss/postcss | 4.3.5 | Tailwind v4，CSS-first 配置 |
+| daisyui | 5.8.1 | 自定义品牌主题 appp |
+| next-intl | 4.15.1 | 多语言：中文（默认）/ 英文 |
+| lucide-react | 1.75.0 | 图标 |
+| motion | 14.14.0 | 滚动入场动画 |
 | sharp | 0.35.5 | 图片处理管线 |
-| @opennextjs/cloudflare | 1.20.17 | 部署到 Cloudflare Workers |
-| wrangler | 4.163.0 | |
 
-## 二、目录结构
+## 四、本地开发
+
+```bash
+npm install
+npm run dev          # http://localhost:3000/zh （开发服务器不受静态导出影响）
+npm run check        # tsc 类型检查
+npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
+npm run build        # 静态导出到 out/
+npm run preview      # 本地预览导出的静态站点（等价于把 out/ 挂到 /appp 下访问）
+```
+
+`npm run preview` 起的静态服务器默认不带 `/appp` 前缀，直接访问 `/zh/` 即可；
+真实地址形态（含 `/appp` 前缀）以线上为准。
+
+## 五、发布到 GitHub Pages
+
+两条路，任选其一：
+
+**A. GitHub Actions（推荐）**
+
+`main` 一推送，`.github/workflows/deploy-pages.yml` 自动跑：装依赖 → 类型检查 → 静态导出 →
+发布到 `gh-pages`。不用本地操作，站点跟着 `main` 走。
+
+**B. 本地手动发布**
+
+```bash
+npm run build
+npm run publish      # 把 out/ 连同 README.md、.nojekyll 提交并推到 gh-pages
+```
+
+`scripts/publish-gh-pages.mjs` 会沿用 `gh-pages` 现有历史追加一次提交（不是强推覆盖），
+发布内容 = `out/` 全部文件 + `README.md` + `.nojekyll`。
+
+## 六、目录结构
 
 ```tree
 ├── assets/img/                    原始照片（warehouse / oem-service）
 ├── docs/
 │   ├── COPYWRITING_EN.md          英文文案底稿（客户原文提取）
 │   └── COPYWRITING_ZH.md          中文文案底稿
-├── scripts/build-images.ts        图片调色 + 压缩管线
+├── scripts/
+│   ├── build-images.ts            图片调色 + 压缩管线
+│   └── publish-gh-pages.mjs       把 out/ 发布到 gh-pages
 ├── src
 │   ├── app
 │   │   ├── [locale]
@@ -48,10 +112,11 @@ B2B 澳洲产品采购与出口公司官网。当前线上站为旧版静态页�
 │   │   │   │   ├── why-us.tsx
 │   │   │   │   └── contact.tsx
 │   │   │   ├── globals.css        品牌主题（深海军蓝 / 香槟金 / 暖米灰）
-│   │   │   ├── layout.tsx
+│   │   │   ├── layout.tsx         语言版本布局（generateStaticParams + setRequestLocale）
 │   │   │   └── page.tsx
-│   │   ├── api/enquiry/route.ts   询价表单接口
-│   │   ├── page.tsx               / → /zh 重定向
+│   │   ├── layout.tsx             根布局（透传，html/body 由 [locale] 提供）
+│   │   ├── page.tsx               / → /zh 的静态跳转页
+│   │   ├── root-redirect.tsx      跳转页实现（meta refresh + 脚本）
 │   │   └── reset.css
 │   ├── components/                Logo、Figure、Reveal、Button、表单等
 │   ├── hooks/use-active-section.ts 导航高亮
@@ -60,34 +125,36 @@ B2B 澳洲产品采购与出口公司官网。当前线上站为旧版静态页�
 │   ├── messages/
 │   │   ├── en/                  英文文案（component / home / meta）
 │   │   └── zh/                  中文文案（component / home / meta）
-│   ├── proxy.ts                   next-intl 中间件
 │   ├── types/
+│   ├── utils/base-path.ts         子路径前缀处理（/appp）
 │   ├── utils/cn.ts                className 拼接（条件类名统一走这里）
 │   └── utils/images.ts            图片清单（由 script 自动生成）
-├── public/_headers                静态资源响应头（Cloudflare ASSETS 绑定）
-├── public/img/                    导出的 WebP（由 scripts/build-images.ts 生成）
-├── open-next.config.ts
-└── wrangler.jsonc
+├── next.config.ts                 静态导出配置（output / basePath / trailingSlash）
+└── .github/workflows/deploy-pages.yml
 ```
 
-## 三、本地开发
+## 七、静态导出的几个约束
 
-```bash
-npm install
-npm run dev          # http://localhost:3000/en
-npm run check        # tsc 类型检查
-npm run images       # 重新生成 public/img 下的 WebP 与 src/utils/images.ts
-npm run cf:build     # 生成 Cloudflare Worker 包
-npm run cf:preview   # 用本地 workerd 预览 Worker（http://localhost:8787）
-```
+Next.js 的 `output: "export"` 不支持服务端能力，这个项目因此做了这些调整：
 
-## 四、图片管线
+| 不支持的 | 这个项目怎么绕开 |
+| --- | --- |
+| Route Handler（`/api/enquiry`） | 已删除，询价表单改为打开访客的邮件客户端 |
+| Proxy / Middleware（`src/proxy.ts`） | 已删除，`/` 的跳转改成静态跳转页（`src/app/root-redirect.tsx`） |
+| `headers()` / `redirects()` 配置 | 已从 `next.config.ts` 移除 |
+| `redirect()` | `/` 用静态跳转页代替 |
+| 动态路由 | `[locale]` 补了 `generateStaticParams()` |
+| 服务端组件里读请求 | 布局和页面都调用 `setRequestLocale(locale)`，否则构建报 "used headers()" |
+| 图片优化 | `images.unoptimized: true`，直接输出原图，页面用 `<Figure>` 给 srcset |
+
+## 八、图片管线
 
 原始照片放在 `assets/img/`（约 78MB 手机原片）。`scripts/build-images.ts` 会对入选的 13 张图做统一调色
 （降饱和 + 暖色偏移 + 阴影向品牌海军蓝靠拢），导出三档 WebP 到 `public/img/`，并重写
 `src/utils/images.ts`。页面通过 `<Figure>` 组件直接输出 `srcset`，不经过运行时图片优化。
 
-改完照片后跑一次 `npm run images` 即可。
+改完照片后跑一次 `npm run images` 即可。图片清单里的路径是 `/img/...`，
+由 `<Figure>` 在渲染时补上 `/appp` 前缀。
 
 ### 图片取舍说明
 
@@ -99,45 +166,29 @@ npm run cf:preview   # 用本地 workerd 预览 Worker（http://localhost:8787�
 - 待客户补充：现有素材全部是仓库、产线、装车现场；**奶粉成品图、保健品成品图缺失**，
   建议客户补拍。
 
-## 五、部署到 Cloudflare Workers
+## 九、询价表单
 
-选 Workers 而不是 Pages：Cloudflare 官方已建议新项目一律使用 Workers，OpenNext 的主线目标
-也是 Workers；Pages 仍可用但后续功能投入都在 Workers 方向。Workers 还能跑 `/api/enquiry`
-接口，Pages 需要另接第三方表单服务。
+站点是纯静态导出，没有后端可以接收表单，所以提交时用 `mailto:` 打开访客的邮件客户端，
+收件人 `sales_appp@outlook.com`，主题和正文已经拼好，访客确认后直接发送。
 
-### 1. 创建 API Token
+如果以后要换成自建接口或第三方表单服务（Formspree / Web3Forms 等），改
+`src/components/enquiry-form.tsx` 的 `handleSubmit` 即可。
 
-Cloudflare 控制台 → My Profile → API Tokens → Create Token，使用
-Edit Cloudflare Workers 模板 + Account 权限，作用域限定到本账号。
+## 十、双语与语言切换
 
-### 2. 配置 GitHub Secret
+- 路由：`src/i18n/routing.ts` 里 `locales: ["zh", "en"]`、`defaultLocale: "zh"`。
+  `/` 固定跳 `/zh`；想按访客语言分流，把 localeDetection 打开并恢复 proxy 即可。
+- 文案：全部文案在 `src/messages/{zh,en}/` 下，按 `component.json`（导航／页脚／
+  语言切换／返回顶部）、`home.json`（首页各版块）、`meta.json`（title／description／
+  keywords）三份拆分。底稿见 `docs/COPYWRITING_ZH.md` 与 `docs/COPYWRITING_EN.md`。
+- 切换器：`src/components/locale-switcher.tsx`，导航栏、页脚、移动端菜单各一处。
+  站内导航全是 `#section` 锚点，所以切换语言时会带上当前锚点，读者不会被甩回页面顶部。
+- 中文排版：品牌字体只含拉丁字形，中文按字回退到系统中文字体（苹方／雅黑／思源宋体），
+  不额外下载 5MB 的 CJK 网络字体。字号、字距、斜体等中西文差异在
+  `src/app/[locale]/globals.css` 里用 CSS 变量集中控制，`:lang(zh)` 覆盖西文默认值。
+- SEO：每个语言版本有独立的 `<title>`／description／OG 与 `hreflang` 互指。
 
-仓库 → Settings → Secrets and variables → Actions → 新增 `CLOUDFLARE_API_TOKEN`。
-
-### 3. 推送
-
-- 推送非 main 分支 → 自动部署到 preview 环境（appp-preview），拿到预览网址给客户确认
-- 推送 main → 自动部署生产环境（appp）
-
-`.github/workflows/deploy-cloudflare.yml` 已配置好，构建前会自动跑 `npm run check`。
-
-### 4. 邮件服务（询价表单）
-
-表单走 Resend HTTP API，需要三个环境变量：
-
-| 变量 | 说明 |
-| --- | --- |
-| `RESEND_API_KEY` | Resend API Key |
-| `CONTACT_TO_EMAIL` | 询价接收邮箱，默认 <sales_appp@outlook.com> |
-| `CONTACT_FROM_EMAIL` | 发件人地址，需在 Resend 中验证过域名 |
-
-在 Cloudflare 控制台配置 Worker 的 Settings → Variables and Secrets（加密类型）。
-本地调试时在项目根目录建一个 `.dev.vars`（已被 .gitignore 忽略，不要提交），
-按上表填入这三个变量，`wrangler dev` / `opennextjs-cloudflare preview` 会自动读取。
-
-未配置 `RESEND_API_KEY` 时，接口返回 503，页面会提示客户直接发邮件到公司邮箱，功能不会中断。
-
-## 六、本次改版删除的内容
+## 十一、本次改版删除的内容
 
 已从全站彻底移除（构建产物中检索均为 0 命中）：
 
@@ -150,39 +201,32 @@ Edit Cloudflare Workers 模板 + Account 权限，作用域限定到本账号。
 - "our factory" / "our manufacturing facilities" / "our state-of-the-art facilities" 等自有工厂表述
 - 传真号码
 
-## 七、发布前需客户确认
+## 十二、发布前需客户确认
 
 按客户《更改网站内容》文档要求，以下内容需客户确认后才能正式发布：
 
 1. 公司当前地址（现用：PO Box 21471, Sydney, NSW 2002）
 2. 公司当前邮箱（现用：<sales_appp@outlook.com>）
 3. 传真号码是否仍使用（当前已移除）
-4. 询价表单接收邮箱
+4. 询价表单接收邮箱（当前走访客邮件客户端，收到的是访客自己发的邮件）
 5. 公司法定英文名称（现用：Australia Premium Products Platform Pty Ltd）
 6. 品牌名称拼写（BioCeuticals / Herbs of Gold / Bioglan Medlab）
 7. 全部产品照片 —— **目前缺奶粉与保健品成品图**
 8. 电脑版 / 平板 / 手机版页面效果
 9. 确认 Migration、Visa、Finance、Construction 内容已全部删除
 
-## 八、双语与语言切换
+---
 
-- 路由：`src/i18n/routing.ts` 里 `locales: ["zh", "en"]`、`defaultLocale: "zh"`，
-  `localeDetection: false`（`/` 固定跳 `/zh`，不受浏览器语言与 cookie 影响；
-  想按访客语言分流就把这个开关打开）。
-- 文案：全部文案在 `src/messages/{zh,en}/` 下，按 `component.json`（导航／页脚／
-  语言切换／返回顶部）、`home.json`（首页各版块）、`meta.json`（title／description／
-  keywords）三份拆分。底稿见 `docs/COPYWRITING_ZH.md` 与 `docs/COPYWRITING_EN.md`。
-- 切换器：`src/components/locale-switcher.tsx`，导航栏、页脚、移动端菜单各一处。
-  站内导航全是 `#section` 锚点，所以切换语言时会带上当前锚点，读者不会被甩回页面顶部。
-- 中文排版：品牌字体只含拉丁字形，中文按字回退到系统中文字体（苹方／雅黑／思源宋体），
-  不额外下载 5MB 的 CJK 网络字体。字号、字距、斜体等中西文差异在
-  `src/app/[locale]/globals.css` 里用 CSS 变量集中控制，`:lang(zh)` 覆盖西文默认值。
-- SEO：每个语言版本有独立的 `<title>`／description／OG 与 `hreflang` 互指。
+## English summary
 
-## 九、后续可选项
+The site is a **statically exported** Next.js app (no server, no database) published to GitHub Pages.
 
-- 保留 GitHub Pages 网址：如客户坚持继续用 `apppcorp.github.io/appp/`，
-  可另加一条静态导出流水线（`output: "export"`）推送到 `gh-pages` 分支；
-  但那样询价表单需要改用 Formspree 等第三方服务。
-- 中文文案定稿：中文底稿由英文文案对照翻译而来（海南、注册、商标等合规表述
-  严格对齐英文版），仍建议客户过一遍中文措辞。
+- **Branches** — `main` holds the source code, `gh-pages` holds the built static files that
+  GitHub Pages serves. `feature/nextjs-redesign` is the archived development branch of the
+  redesign, already merged into `main`.
+- **Live URLs** — https://apppcorp.github.io/appp/ (entry, redirects to Chinese),
+  https://apppcorp.github.io/appp/zh/ (Chinese), https://apppcorp.github.io/appp/en/ (English).
+- **Publishing** — push to `main` and the GitHub Actions workflow builds and publishes to
+  `gh-pages` automatically; `npm run build && npm run publish` does the same thing locally.
+- **Enquiry form** — the site is static, so the form opens the visitor's mail client with the
+  enquiry pre-filled and addressed to `sales_appp@outlook.com`.

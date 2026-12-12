@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import React from "react";
 
+import { withBasePath, withBasePathInSrcSet } from "@/utils/base-path";
 import { cn } from "@/utils/cn";
 import type { ImageSlot } from "@/utils/images";
 import { images } from "@/utils/images";
@@ -35,8 +36,8 @@ export function Figure({
 			height={asset.height}
 			loading="lazy"
 			sizes={sizes}
-			src={asset.src}
-			srcSet={asset.srcSet}
+			src={withBasePath(asset.src)}
+			srcSet={withBasePathInSrcSet(asset.srcSet)}
 			width={asset.width}
 		/>
 	);
